@@ -95,8 +95,8 @@ async function measureLatency(samples = 7) {
   for (let i = 0; i < samples; i++) {
     const startedAt = performance.now();
     try {
-      const response = await fetch(`/ping?i=${i}&_=${Math.random()}`, { cache: 'no-store' });
-      await response.json();
+      const response = await fetch(`https://speed.cloudflare.com/__down?bytes=0&_=${Math.random()}`, { cache: 'no-store' });
+      await response.text();
       const elapsed = performance.now() - startedAt;
       times.push(elapsed);
       log(`Latency sample ${i + 1}: ${elapsed.toFixed(1)} ms`);
@@ -110,7 +110,7 @@ async function measureLatency(samples = 7) {
 
 async function measureDownload(sizeMB = 25) {
   const sizeBytes = Math.max(5, sizeMB) * 1024 * 1024;
-  const url = `/download?size=${sizeBytes}&_=${Math.random()}`;
+  const url = `https://speed.cloudflare.com/__down?bytes=${sizeBytes}&_=${Math.random()}`;
   const startedAt = performance.now();
   const response = await fetch(url, { cache: 'no-store' });
 
@@ -141,11 +141,11 @@ async function measureUpload(sizeMB = 10) {
   }
 
   const startedAt = performance.now();
-  log('Upload test: POST /upload');
+  log('Upload test: POST to Cloudflare');
 
-  const response = await fetch('/upload', {
+  const response = await fetch('https://speed.cloudflare.com/__up', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/octet-stream' },
+    headers: { 'Content-Type': 'text/plain' },
     body: buffer,
   });
 
@@ -155,8 +155,8 @@ async function measureUpload(sizeMB = 10) {
     throw new Error(`Upload failed with HTTP ${response.status}`);
   }
 
-  const data = await response.json();
-  const received = data.received || 0;
+  await response.text();
+  const received = buffer.length;
   const mbps = (received * 8) / (seconds * 1024 * 1024);
   return { mbps, seconds, bytes: received };
 }
