@@ -3,64 +3,126 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Premium Speed Test</title>
-  <meta name="description" content="Test your internet speed with a beautiful modern UI." />
+  <title>VelocityTest</title>
+  <meta name="description" content="Run a local browser-based internet speed test." />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <div class="bg-orbs">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-  </div>
-
-  <div class="app">
-    <header>
-      <h1>Velocity<span style="color:var(--accent)">Test</span></h1>
-      <p class="muted">Precision Network Diagnostics</p>
+  <main class="app" aria-labelledby="pageTitle">
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">Local network check</p>
+        <h1 id="pageTitle">VelocityTest</h1>
+      </div>
+      <div class="status-pill" id="statusPill" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="statusText">Ready</span>
+      </div>
     </header>
 
-    <section class="controls glass-panel">
-      <div class="field">
-        <label for="downloadSize">Download Payload (MB)</label>
-        <input id="downloadSize" type="number" min="5" step="5" value="25" />
+    <section class="toolbar" aria-labelledby="settingsTitle">
+      <div class="toolbar-heading">
+        <h2 id="settingsTitle">Test Settings</h2>
+        <p id="runTime">No run yet</p>
       </div>
-      <div class="field">
-        <label for="uploadSize">Upload Payload (MB)</label>
-        <input id="uploadSize" type="number" min="5" step="5" value="10" />
+
+      <div class="settings-grid">
+        <label class="field" for="downloadSize">
+          <span>Download Payload</span>
+          <span class="input-wrap">
+            <input id="downloadSize" type="number" min="5" max="500" step="5" value="25" inputmode="numeric" />
+            <span>MB</span>
+          </span>
+        </label>
+
+        <label class="field" for="uploadSize">
+          <span>Upload Payload</span>
+          <span class="input-wrap">
+            <input id="uploadSize" type="number" min="5" max="250" step="5" value="10" inputmode="numeric" />
+            <span>MB</span>
+          </span>
+        </label>
+
+        <label class="field" for="samples">
+          <span>Latency Samples</span>
+          <span class="input-wrap">
+            <input id="samples" type="number" min="3" max="20" step="1" value="7" inputmode="numeric" />
+            <span>runs</span>
+          </span>
+        </label>
       </div>
-      <div class="field">
-        <label for="samples">Latency Samples</label>
-        <input id="samples" type="number" min="3" max="20" value="7" />
+
+      <div class="actions">
+        <button id="runBtn" class="primary-btn" type="button">
+          <span id="runLabel">Run Test</span>
+        </button>
+        <button id="clearBtn" class="secondary-btn" type="button">Clear</button>
       </div>
-      <button id="runBtn">Run Test</button>
     </section>
 
-    <section class="results">
-      <div class="card glass-panel">
-        <h2>Latency</h2>
-        <div class="stat"><span id="latency">–</span><small id="latencyUnit">ms</small></div>
+    <section class="progress-panel" aria-label="Test progress">
+      <div class="progress-track" aria-hidden="true">
+        <div id="progressBar"></div>
       </div>
-      <div class="card glass-panel">
-        <h2>Download</h2>
-        <div class="stat"><span id="download">–</span><small id="downloadUnit">Mbps</small></div>
-        <div class="bar"><div id="downloadBar"></div></div>
-      </div>
-      <div class="card glass-panel">
-        <h2>Upload</h2>
-        <div class="stat"><span id="upload">–</span><small id="uploadUnit">Mbps</small></div>
-        <div class="bar"><div id="uploadBar"></div></div>
-      </div>
+      <ol class="steps">
+        <li id="stepLatency" class="step">
+          <span>1</span>
+          <strong>Latency</strong>
+        </li>
+        <li id="stepDownload" class="step">
+          <span>2</span>
+          <strong>Download</strong>
+        </li>
+        <li id="stepUpload" class="step">
+          <span>3</span>
+          <strong>Upload</strong>
+        </li>
+      </ol>
     </section>
 
-    <section class="log glass-panel">
-      <h3>Diagnostics Log</h3>
-      <pre id="log"></pre>
+    <section class="results" aria-label="Speed test results">
+      <article class="metric-card" id="latencyCard">
+        <div class="metric-top">
+          <h2>Latency</h2>
+          <span id="latencyState">Idle</span>
+        </div>
+        <div class="stat">
+          <output id="latency">--</output>
+          <small id="latencyUnit">ms</small>
+        </div>
+        <p class="metric-note">Median response time</p>
+      </article>
+
+      <article class="metric-card" id="downloadCard">
+        <div class="metric-top">
+          <h2>Download</h2>
+          <span id="downloadState">Idle</span>
+        </div>
+        <div class="stat">
+          <output id="download">--</output>
+          <small id="downloadUnit">Mbps</small>
+        </div>
+        <div class="bar" aria-hidden="true"><div id="downloadBar"></div></div>
+      </article>
+
+      <article class="metric-card" id="uploadCard">
+        <div class="metric-top">
+          <h2>Upload</h2>
+          <span id="uploadState">Idle</span>
+        </div>
+        <div class="stat">
+          <output id="upload">--</output>
+          <small id="uploadUnit">Mbps</small>
+        </div>
+        <div class="bar" aria-hidden="true"><div id="uploadBar"></div></div>
+      </article>
     </section>
 
-    <footer>
-      <small>For maximum accuracy, pause background transfers and connect to a wired network.</small>
-    </footer>
-  </div>
+    <details class="log-panel" open>
+      <summary>Diagnostics Log</summary>
+      <pre id="log" aria-live="polite"></pre>
+    </details>
+  </main>
 
   <script src="/script.js" defer></script>
 </body>
