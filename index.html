@@ -1,26 +1,40 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>VelocityTest</title>
   <meta name="description" content="Run a local browser-based internet speed test." />
+  <script src="/theme.js"></script>
   <link rel="stylesheet" href="/styles.css" />
 </head>
-
 <body>
   <main class="app" aria-labelledby="pageTitle">
     <header class="app-header">
       <div>
-        <p class="eyebrow">Local network check</p>
+        <p class="eyebrow">Network diagnostics</p>
         <h1 id="pageTitle">VelocityTest</h1>
       </div>
       <div class="status-pill" id="statusPill" aria-live="polite">
         <span class="status-dot" aria-hidden="true"></span>
         <span id="statusText">Ready</span>
       </div>
+      <button id="themeToggle" type="button" aria-label="Dark mode" title="Toggle dark mode">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg>
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7a5 5 0 1 0 .01 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
+      </button>
     </header>
+
+    <section class="hero" aria-labelledby="testTitle">
+      <h2 id="testTitle">Internet speed test</h2>
+      <p>Test your connection to Cloudflare.</p>
+      <div class="actions">
+        <button id="runBtn" class="primary-btn" type="button">
+          <span id="runLabel">Run Test</span>
+        </button>
+        <button id="clearBtn" class="secondary-btn" type="button">Clear</button>
+      </div>
+    </section>
 
     <section class="toolbar" aria-labelledby="settingsTitle">
       <div class="toolbar-heading">
@@ -54,12 +68,6 @@
         </label>
       </div>
 
-      <div class="actions">
-        <button id="runBtn" class="primary-btn" type="button">
-          <span id="runLabel">Run Test</span>
-        </button>
-        <button id="clearBtn" class="secondary-btn" type="button">Clear</button>
-      </div>
     </section>
 
     <section class="progress-panel" aria-label="Test progress">
@@ -85,7 +93,7 @@
     <section class="results" aria-label="Speed test results">
       <article class="metric-card" id="latencyCard">
         <div class="metric-top">
-          <h2>Latency</h2>
+          <h2><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>Latency</h2>
           <span id="latencyState">Idle</span>
         </div>
         <div class="stat">
@@ -97,34 +105,30 @@
 
       <article class="metric-card" id="downloadCard">
         <div class="metric-top">
-          <h2>Download</h2>
+          <h2><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v14m-6-6 6 6 6-6M5 21h14"/></svg>Download</h2>
           <span id="downloadState">Idle</span>
         </div>
         <div class="stat">
           <output id="download">--</output>
           <small id="downloadUnit">Mbps</small>
         </div>
-        <div class="bar" aria-hidden="true">
-          <div id="downloadBar"></div>
-        </div>
+        <div class="bar" aria-hidden="true"><div id="downloadBar"></div></div>
       </article>
 
       <article class="metric-card" id="uploadCard">
         <div class="metric-top">
-          <h2>Upload</h2>
+          <h2><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V3m-6 6 6-6 6 6M5 21h14"/></svg>Upload</h2>
           <span id="uploadState">Idle</span>
         </div>
         <div class="stat">
           <output id="upload">--</output>
           <small id="uploadUnit">Mbps</small>
         </div>
-        <div class="bar" aria-hidden="true">
-          <div id="uploadBar"></div>
-        </div>
+        <div class="bar" aria-hidden="true"><div id="uploadBar"></div></div>
       </article>
     </section>
 
-    <details class="log-panel" open>
+    <details class="log-panel">
       <summary>Diagnostics Log</summary>
       <pre id="log" aria-live="polite"></pre>
     </details>
@@ -132,5 +136,4 @@
 
   <script src="/script.js" defer></script>
 </body>
-
 </html>
