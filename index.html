@@ -1,139 +1,250 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>VelocityTest</title>
-  <meta name="description" content="Run a local browser-based internet speed test." />
-  <script src="/theme.js"></script>
-  <link rel="stylesheet" href="/styles.css" />
-</head>
-<body>
-  <main class="app" aria-labelledby="pageTitle">
-    <header class="app-header">
-      <div>
-        <p class="eyebrow">Network diagnostics</p>
-        <h1 id="pageTitle">VelocityTest</h1>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b1117" />
+    <meta name="description" content="Pulse internet speed test interface" />
+    <title>Pulse — Internet Speed Test</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="container top">
+        <div class="brand">
+          <div class="mark">ϟ</div>
+          pulse<span style="color: var(--mint)">.</span>
+        </div>
+        <nav aria-label="Main navigation">
+          <button class="nav active" data-screen="test">Speed test</button
+          ><button class="nav" data-screen="history">History</button
+          ><button class="nav" data-screen="settings">Settings</button>
+        </nav>
+        <div class="top-actions">
+          <span class="tag">Cloudflare</span
+          ><button
+            id="theme"
+            class="icon-btn"
+            aria-label="Toggle light and dark theme"
+            title="Toggle theme"
+          >
+            ☼
+          </button>
+        </div>
       </div>
-      <div class="status-pill" id="statusPill" aria-live="polite">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span id="statusText">Ready</span>
-      </div>
-      <button id="themeToggle" type="button" aria-label="Dark mode" title="Toggle dark mode">
-        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg>
-        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7a5 5 0 1 0 .01 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
-      </button>
     </header>
-
-    <section class="hero" aria-labelledby="testTitle">
-      <h2 id="testTitle">Internet speed test</h2>
-      <p>Test your connection to Cloudflare.</p>
-      <div class="actions">
-        <button id="runBtn" class="primary-btn" type="button">
-          <span id="runLabel">Run Test</span>
-        </button>
-        <button id="clearBtn" class="secondary-btn" type="button">Clear</button>
+    <main class="container">
+      <section id="test" class="screen">
+        <div class="intro">
+          <div>
+            <h1>Internet speed test</h1>
+            <p>Measure your connection. Understand your performance.</p>
+          </div>
+          <div class="preview" id="preview">Ready</div>
+        </div>
+        <div class="dashboard">
+          <article class="card hero">
+            <div class="card-title">
+              <h2>Speed measurement</h2>
+              <span class="state" id="state" role="status">Ready to test</span>
+            </div>
+            <div class="gauge-wrap">
+              <div class="gauge" role="img" aria-label="Speed gauge">
+                <div class="track"></div>
+                <div class="arc" id="arc" style="--progress: 0deg"></div>
+                <div class="tickring"></div>
+                <div class="gauge-core">
+                  <div class="gauge-label" id="glabel">Download speed</div>
+                  <div class="gauge-value" id="gvalue">—</div>
+                  <div class="gauge-unit unit">Mbps</div>
+                </div>
+                <div class="scale low">0</div>
+                <div class="scale high" id="scaleMax">200+</div>
+              </div>
+            </div>
+            <p class="gauge-caption" id="gcaption">
+              Start a test to measure your speed
+            </p>
+            <button class="primary" id="start">
+              <span class="play">▶</span> Start speed test
+            </button>
+            <p class="hero-foot">Uses network data <span>·</span> Cloudflare</p>
+          </article>
+          <div class="metrics">
+            <article class="card metric">
+              <div class="metric-icon">↓</div>
+              <div class="metric-label">Download</div>
+              <div class="metric-value">
+                <span id="down">—</span><small class="unit">Mbps</small>
+              </div>
+              <div class="metric-foot" id="downStatus">—</div>
+            </article>
+            <article class="card metric">
+              <div class="metric-icon">↑</div>
+              <div class="metric-label">Upload</div>
+              <div class="metric-value">
+                <span id="up">—</span><small class="unit">Mbps</small>
+              </div>
+              <div class="metric-foot" id="upStatus">—</div>
+            </article>
+            <article class="card metric">
+              <div class="metric-icon">⌁</div>
+              <div class="metric-label">Ping</div>
+              <div class="metric-value">
+                <span id="ping">—</span><small>ms</small>
+              </div>
+              <div class="metric-foot" id="pingStatus">—</div>
+            </article>
+            <article class="card metric">
+              <div class="metric-icon">≋</div>
+              <div class="metric-label">Jitter</div>
+              <div class="metric-value">
+                <span id="jitter">—</span><small>ms</small>
+              </div>
+              <div class="metric-foot" id="jitterStatus">—</div>
+            </article>
+            <article class="card connection">
+              <h2>Test configuration</h2>
+              <div class="connection-row">
+                <span>Test server</span><strong>Cloudflare</strong>
+              </div>
+              <div class="connection-row">
+                <span id="payload"></span
+                ><button class="link" data-screen="settings">Configure</button>
+              </div>
+            </article>
+          </div>
+        </div>
+        <div class="lower">
+          <article class="card history">
+            <div class="card-title">
+              <h2>Performance history</h2>
+              <button class="link" data-screen="history">View all tests</button>
+            </div>
+            <div class="legend"><span>Download</span><span>Upload</span></div>
+            <div class="chart-box">
+              <canvas
+                id="historyChart"
+                aria-label="Chart of recent download and upload speeds"
+                role="img"
+              ></canvas>
+            </div>
+          </article>
+          <article class="card quality">
+            <div class="card-title">
+              <h2>Connection quality</h2>
+              <span class="muted">Based on latest test</span>
+            </div>
+            <div class="quality-overview">
+              <div class="quality-badge">—</div>
+              <div>
+                <strong id="qualityTitle">—</strong>
+                <p id="qualitySubtitle">—</p>
+              </div>
+            </div>
+            <div class="use-row">
+              <span>4K video streaming</span><strong id="stream">—</strong>
+            </div>
+            <div class="use-row">
+              <span>Online gaming</span><strong id="gaming">—</strong>
+            </div>
+            <div class="use-row">
+              <span>Video calls</span><strong id="calls">—</strong>
+            </div>
+          </article>
+        </div>
+      </section>
+      <section id="history" class="screen" hidden>
+        <div class="intro">
+          <div>
+            <h1>Test history</h1>
+            <p>Review and export your connection tests.</p>
+          </div>
+          <button class="secondary" id="export">Export CSV</button>
+        </div>
+        <article class="card page">
+          <div class="card-title">
+            <h2>Saved results</h2>
+            <button class="link" id="clear">Clear history</button>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Date &amp; time</th>
+                  <th>Server</th>
+                  <th>Download</th>
+                  <th>Upload</th>
+                  <th>Ping</th>
+                  <th>Jitter</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+      <section id="settings" class="screen" hidden>
+        <div class="intro">
+          <div>
+            <h1>Settings</h1>
+            <p>Personalize your testing experience.</p>
+          </div>
+        </div>
+        <article class="card page settings">
+          <div class="setting">
+            <div>
+              <h2 style="font-size: 16px">Appearance</h2>
+              <p>Choose your preferred color theme.</p>
+            </div>
+            <select id="appearance">
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+            </select>
+          </div>
+          <div class="setting">
+            <div>
+              <h2 style="font-size: 16px">Speed units</h2>
+              <p>Choose how connection speeds are displayed.</p>
+            </div>
+            <select id="units">
+              <option value="Mbps">Mbps</option>
+              <option value="MB/s">MB/s</option>
+            </select>
+          </div>
+          <label class="setting"
+            >Download (MB)<input
+              type="number"
+              id="downloadSize"
+              min="5"
+              max="500"
+              value="25" /></label
+          ><label class="setting"
+            >Upload (MB)<input
+              type="number"
+              id="uploadSize"
+              min="5"
+              max="250"
+              value="10" /></label
+          ><label class="setting"
+            >Ping samples<input
+              type="number"
+              id="samples"
+              min="3"
+              max="20"
+              value="7"
+          /></label>
+          <details>
+            <summary>Diagnostics log</summary>
+            <pre id="log"></pre>
+          </details>
+        </article>
+      </section>
+      <div class="footer">
+        <span>Pulse · Internet speed test</span
+        ><span>Test results · Saved locally on this device</span>
       </div>
-    </section>
-
-    <section class="toolbar" aria-labelledby="settingsTitle">
-      <div class="toolbar-heading">
-        <h2 id="settingsTitle">Test Settings</h2>
-        <p id="runTime">No run yet</p>
-      </div>
-
-      <div class="settings-grid">
-        <label class="field" for="downloadSize">
-          <span>Download Payload</span>
-          <span class="input-wrap">
-            <input id="downloadSize" type="number" min="5" max="500" step="5" value="25" inputmode="numeric" />
-            <span>MB</span>
-          </span>
-        </label>
-
-        <label class="field" for="uploadSize">
-          <span>Upload Payload</span>
-          <span class="input-wrap">
-            <input id="uploadSize" type="number" min="5" max="250" step="5" value="10" inputmode="numeric" />
-            <span>MB</span>
-          </span>
-        </label>
-
-        <label class="field" for="samples">
-          <span>Latency Samples</span>
-          <span class="input-wrap">
-            <input id="samples" type="number" min="3" max="20" step="1" value="7" inputmode="numeric" />
-            <span>runs</span>
-          </span>
-        </label>
-      </div>
-
-    </section>
-
-    <section class="progress-panel" aria-label="Test progress">
-      <div class="progress-track" aria-hidden="true">
-        <div id="progressBar"></div>
-      </div>
-      <ol class="steps">
-        <li id="stepLatency" class="step">
-          <span>1</span>
-          <strong>Latency</strong>
-        </li>
-        <li id="stepDownload" class="step">
-          <span>2</span>
-          <strong>Download</strong>
-        </li>
-        <li id="stepUpload" class="step">
-          <span>3</span>
-          <strong>Upload</strong>
-        </li>
-      </ol>
-    </section>
-
-    <section class="results" aria-label="Speed test results">
-      <article class="metric-card" id="latencyCard">
-        <div class="metric-top">
-          <h2><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>Latency</h2>
-          <span id="latencyState">Idle</span>
-        </div>
-        <div class="stat">
-          <output id="latency">--</output>
-          <small id="latencyUnit">ms</small>
-        </div>
-        <p class="metric-note">Median response time</p>
-      </article>
-
-      <article class="metric-card" id="downloadCard">
-        <div class="metric-top">
-          <h2><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v14m-6-6 6 6 6-6M5 21h14"/></svg>Download</h2>
-          <span id="downloadState">Idle</span>
-        </div>
-        <div class="stat">
-          <output id="download">--</output>
-          <small id="downloadUnit">Mbps</small>
-        </div>
-        <div class="bar" aria-hidden="true"><div id="downloadBar"></div></div>
-      </article>
-
-      <article class="metric-card" id="uploadCard">
-        <div class="metric-top">
-          <h2><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V3m-6 6 6-6 6 6M5 21h14"/></svg>Upload</h2>
-          <span id="uploadState">Idle</span>
-        </div>
-        <div class="stat">
-          <output id="upload">--</output>
-          <small id="uploadUnit">Mbps</small>
-        </div>
-        <div class="bar" aria-hidden="true"><div id="uploadBar"></div></div>
-      </article>
-    </section>
-
-    <details class="log-panel">
-      <summary>Diagnostics Log</summary>
-      <pre id="log" aria-live="polite"></pre>
-    </details>
-  </main>
-
-  <script src="/script.js" defer></script>
-</body>
+    </main>
+    <script src="/script.js"></script>
+  </body>
 </html>
